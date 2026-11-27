@@ -2,15 +2,18 @@ document.addEventListener('DOMContentLoaded', () => {
     // Smooth scroll for anchor links
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function (e) {
-            e.preventDefault();
-            
             const targetId = this.getAttribute('href');
-            if (targetId === '#') return;
+            if (targetId === '#') {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
             
             const targetElement = document.querySelector(targetId);
             if (targetElement) {
-                // Adjust for fixed header height
-                const headerHeight = document.querySelector('.header').offsetHeight;
+                e.preventDefault();
+                const header = document.querySelector('.header');
+                const headerHeight = header ? header.offsetHeight : 0;
                 const targetPosition = targetElement.getBoundingClientRect().top + window.pageYOffset - headerHeight;
                 
                 window.scrollTo({
@@ -21,17 +24,26 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Accordion exclusive open (optional UX enhancement)
-    const accordions = document.querySelectorAll('.accordion');
-    accordions.forEach(acc => {
-        acc.addEventListener('toggle', (e) => {
-            if (acc.open) {
-                accordions.forEach(otherAcc => {
-                    if (otherAcc !== acc && otherAcc.open) {
-                        otherAcc.open = false;
-                    }
-                });
-            }
+    // Scroll fade-in animation (respects prefers-reduced-motion)
+    const fadeElements = document.querySelectorAll('.fade-in');
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+        fadeElements.forEach(el => el.classList.add('is-visible'));
+    } else {
+        const observer = new IntersectionObserver((entries, obs) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    obs.unobserve(entry.target);
+                }
+            });
+        }, {
+            root: null,
+            rootMargin: '0px 0px -8% 0px',
+            threshold: 0.1
         });
-    });
+
+        fadeElements.forEach(el => observer.observe(el));
+    }
 });
