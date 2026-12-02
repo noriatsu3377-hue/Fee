@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://noriatsu3377-hue.github.io/Fee/sitemap.xml
